@@ -18,11 +18,14 @@ export function toCsv(headers: string[], rows: Cell[][], sep = ';'): string {
 
 // BOM UTF-8 supaya Excel membaca karakter non-ASCII dengan benar
 export function downloadCsv(filename: string, csv: string): void {
-  const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' })
+  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = filename
+  a.style.display = 'none'
+  document.body.appendChild(a)
   a.click()
+  document.body.removeChild(a)
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
