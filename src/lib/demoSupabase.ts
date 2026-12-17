@@ -412,6 +412,37 @@ function buildInitialData() {
     last_seen_at: nowIso,
   }))
 
+  const attachments: AnyRow[] = [
+    {
+      id: 'att-101-1',
+      task_id: 'task-101',
+      storage_path: '/demo-photos/villa-104-valve.svg',
+      uploaded_by: 'demo-stf-1',
+      created_at: hoursAgo(2),
+    },
+    {
+      id: 'att-102-1',
+      task_id: 'task-102',
+      storage_path: '/demo-photos/chiller-kitchen.svg',
+      uploaded_by: 'demo-stf-2',
+      created_at: hoursAgo(5),
+    },
+    {
+      id: 'att-104-1',
+      task_id: 'task-104',
+      storage_path: '/demo-photos/pool-pump-gauge.svg',
+      uploaded_by: 'demo-stf-2',
+      created_at: hoursAgo(3),
+    },
+    {
+      id: 'att-105-1',
+      task_id: 'task-105',
+      storage_path: '/demo-photos/smartlock-202.svg',
+      uploaded_by: 'demo-stf-1',
+      created_at: daysAgo(1),
+    },
+  ]
+
   return {
     departments,
     profiles,
@@ -424,6 +455,7 @@ function buildInitialData() {
     routine_answers,
     routine_files: [] as AnyRow[],
     task_photos: [] as AnyRow[],
+    attachments,
     logbook_entries,
     logbook_revisions: [] as AnyRow[],
     notifications,
@@ -461,6 +493,7 @@ function taskToExportRow(t: AnyRow): ExportRow {
 
 export function createDemoSupabase(): SupabaseClient {
   const state = buildInitialData()
+  const demoBlobUrls = new Map<string, string>()
   let currentUid: string | null = null
   try {
     const saved = sessionStorage.getItem(DEMO_STORAGE_KEY)
@@ -802,6 +835,13 @@ export function createDemoSupabase(): SupabaseClient {
       else state.monthly_snapshots.unshift(snap)
       return { data: null, error: null }
     }
+    if (name === 'person_names') {
+      const ids = Array.isArray(args.p_ids) ? args.p_ids : []
+      const matched = state.profiles
+        .filter((p) => ids.includes(p.id))
+        .map((p) => ({ id: p.id, full_name: p.full_name }))
+      return { data: matched, error: null }
+    }
     if (name === 'activity_feed') {
       let list = [...state.activity]
       if (args.p_actor) list = list.filter((a) => a.actor_id === args.p_actor)
@@ -899,11 +939,24 @@ export function createDemoSupabase(): SupabaseClient {
     storage: {
       from() {
         return {
-          async upload(path: string) {
+          async upload(path: string, file?: Blob) {
+            if (file && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+              try {
+                demoBlobUrls.set(path, URL.createObjectURL(file))
+              } catch {
+                // ignore in non-browser contexts
+              }
+            }
             return { data: { path }, error: null }
           },
           async createSignedUrls(paths: string[]) {
-            return { data: paths.map((p) => ({ path: p, signedUrl: '' })), error: null }
+            return {
+              data: paths.map((p) => ({
+                path: p,
+                signedUrl: demoBlobUrls.get(p) ?? (p.startsWith('/') ? p : '/demo-photos/villa-104-valve.svg'),
+              })),
+              error: null,
+            }
           },
         }
       },

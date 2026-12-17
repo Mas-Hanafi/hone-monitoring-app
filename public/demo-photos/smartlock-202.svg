@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b2f2f"/><stop offset="100%" stop-color="#5c4033"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg4)"/>
+  <rect x="310" y="95" width="180" height="350" rx="28" fill="#111827" stroke="#9ca3af" stroke-width="5"/>
+  <rect x="342" y="135" width="116" height="90" rx="12" fill="#1f2937" stroke="#34d399" stroke-width="3"/>
+  <text x="400" y="188" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="800" font-size="24" fill="#34d399">RFID OK</text>
+  <rect x="345" y="275" width="200" height="32" rx="16" fill="#d1d5db"/>
+  <circle cx="372" cy="291" r="22" fill="#9ca3af"/>
+  <rect x="28" y="484" width="744" height="88" rx="12" fill="rgba(15,23,42,0.86)"/>
+  <text x="52" y="520" font-family="system-ui,sans-serif" font-weight="700" font-size="22" fill="#f8fafc">Kamar Deluxe 202 — Penggantian Modul Smart-Lock RFID</text>
+  <text x="52" y="552" font-family="ui-monospace,monospace" font-size="16" fill="#cbd5e1">TASK #105 · Engineering (ME) · Rendi Pratama · DEMO PROOF</text>
+</svg>
